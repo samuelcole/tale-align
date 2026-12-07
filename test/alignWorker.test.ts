@@ -52,6 +52,44 @@ test("the opening story paragraphs before phase 1's first lock are aligned", {
   );
 });
 
+// A footnoted book as tale.fyi re-anchors it (TAL-372): content-derived
+// paragraph ids, so the only thing that says "footnotes" is the section name
+// paragraphs() carries. Butler's Odyssey was refused three times for
+// "stopping 16% short" of a FOOTNOTES section no narrator reads (TAL-625).
+test("an unread footnotes section known only by its section name is not the narrative's end", {
+  skip,
+}, async () => {
+  const frags = JSON.parse(
+    await readFile(path.join(fixture, "frags.json"), "utf8"),
+  ) as Fragment[];
+  const notes = (section?: string): Fragment[] =>
+    Array.from({ length: 8 }, (_, i): Fragment => {
+      const id = `zz${String(i).padStart(2, "0")}--note`;
+      const text = `Nota ${i + 1}: vedi il commento del traduttore su questo passo.`;
+      return section ? [id, text, section] : [id, text];
+    });
+  const run = async (f: Fragment[]) =>
+    (
+      await runAligner(f, [path.join(fixture, "opening.mp3")], {
+        python,
+        model: "mms_fa",
+        language: "it",
+      })
+    ).meta.end_gap;
+  // Fewer notes than half the fixture: past that the worker reads the rule as
+  // swallowing the book and measures everything (the dramatis-personae guard).
+  const baseline = await run(frags);
+  const unnamed = await run([...frags, ...notes()]);
+  const named = await run([...frags, ...notes("footnotes")]);
+  // Without the name the notes read as narrative the narrator never reached.
+  assert.ok(
+    (unnamed ?? 0) > (baseline ?? 0),
+    `unnamed ${unnamed} baseline ${baseline}`,
+  );
+  // With it they are apparatus, and the end is where it was without them.
+  assert.equal(named, baseline);
+});
+
 const princess = path.join(
   import.meta.dirname,
   "fixtures",

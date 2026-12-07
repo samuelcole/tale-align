@@ -44,7 +44,7 @@ future product call (coarser, finer, word-karaoke) is a re-derive, never a
 days-long re-align.
 
 I/O — a JSON job on stdin, the sync map as JSON on stdout (logs go to stderr):
-  in:  {"frags": [["chapter-1-p1", "text of the paragraph"], ...],
+  in:  {"frags": [["chapter-1-p1", "text of the paragraph"], ...],  # optional 3rd: section name
         "sections": ["/tmp/…/0001.mp3", "/tmp/…/0002.mp3", ...],  # playing order
         "language": "fr",  # optional; BCP-47 primary subtag, default "en"
         "model": "wav2vec2"}  # optional; "wav2vec2" (MIT, default) or "mms_fa" (CC-BY-NC)
@@ -177,7 +177,13 @@ if MODEL not in ("wav2vec2", "mms_fa"):
         file=sys.stderr,
     )
     sys.exit(2)
-frags = [{"id": fid, "text": text} for fid, text in job["frags"]]
+# A frag is [id, text] or [id, text, section]: the third is the name of the
+# top-level section it sits in, which is how apparatus is recognised when the
+# ids themselves are content-derived (see APPARATUS_RE; TAL-625).
+frags = [
+    {"id": f[0], "text": f[1], "section": f[2] if len(f) > 2 else None}
+    for f in job["frags"]
+]
 section_files = job["sections"]
 # Giants (the orchestrator sets this for books too long to hold in RAM) stream
 # the emission to a disk memmap; everything else keeps it resident, which is
@@ -966,11 +972,20 @@ def main():
         )
     # The ends of the *narrative*: where the narration starts and stops among
     # the paragraphs that are not apparatus. Section ids come from Standard
-    # Ebooks' own file names, so the apparatus is legible by prefix.
+    # Ebooks' own file names, so the apparatus is legible by prefix — on the
+    # paragraph id (`endnotes-p12`) or, for a body re-anchored with
+    # content-derived ids (`zz4w--h9vj09`), on the section name the frag
+    # carries (`footnotes`). Before TAL-625 only the id was read, and a
+    # re-anchored book's footnotes counted as narrative nobody reached.
     # ...unless the rule would swallow most of the book: a Gutenberg-sourced
     # play once arrived with its whole text under a section named
     # `dramatis-personae`. Apparatus is the margin of a book, never its bulk.
-    body = [fr for fr in real if not APPARATUS_RE.match(fr["id"])]
+    body = [
+        fr
+        for fr in real
+        if not APPARATUS_RE.match(fr["id"])
+        and not (fr["section"] and APPARATUS_RE.match(fr["section"]))
+    ]
     if len(body) * 2 < len(real):
         body = real
     body_placed = [fr for fr in placed if fr in body]
