@@ -82,3 +82,13 @@ test("paragraphs() names each paragraph's section, data-name first (TAL-625)", (
     ["after", "After a self-closed section"],
   ]);
 });
+
+test("paragraphs() opens a section only on a <section> tag, not a longer tag name", () => {
+  const body =
+    '<section-note id="x"><p id="a">Not in a section</p></section-note>' +
+    '<section id="s"><p id="b">In section s</p></section>';
+  assert.deepEqual(paragraphs(body), [
+    ["a", "Not in a section"],
+    ["b", "In section s", "s"],
+  ]);
+});

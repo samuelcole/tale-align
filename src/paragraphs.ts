@@ -16,7 +16,7 @@ export function paragraphs(body: string): Fragment[] {
   let depth = 0;
   let section: string | undefined;
   for (const m of body.matchAll(
-    /<section\b([^>]*)>|<\/section\s*>|<p id="([^"]+)"(?:\s[^>]*)?>([\s\S]*?)<\/p>/g,
+    /<section(?=[\s>/])([^>]*)>|<\/section\s*>|<p id="([^"]+)"(?:\s[^>]*)?>([\s\S]*?)<\/p>/g,
   )) {
     if (m[2] !== undefined) {
       const text = plain(m[3]);
