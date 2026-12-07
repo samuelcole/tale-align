@@ -34,6 +34,14 @@ by five quality gates before it ships:
 | lead              | ≤ 125s | a broken opening (whole unplaced leading sections — a cast list, a reader's intro — are discounted first) |
 | tail              | ≤ 120s | a broken ending                                                                                           |
 
+Where the narration starts and stops is measured against the narrative alone.
+Apparatus a narrator legitimately skips (endnotes, footnotes, appendices,
+prefaces, cast lists) is left out. It is recognised by name: a paragraph id
+prefix (`endnotes-p12`), or since 0.7.0 the name of the top-level section the
+paragraph sits in (its `data-name`, else its id). The section name is what
+lets a body with content-derived paragraph ids still say "footnotes".
+`paragraphs()` carries it as each fragment's optional third element.
+
 A refusal is a first-class result: the verdict (and the bar it missed, in a
 sentence) is recorded in the interchange document, and `export` will not
 build an epub from a refused alignment. Better no read-along than one that

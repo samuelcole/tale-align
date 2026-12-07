@@ -62,3 +62,23 @@ test("paragraphs() reads a paragraph that carries attributes after its id (TAL-4
     ["025m--jnriz8", "In Front des Herrenhauses"],
   ]);
 });
+
+test("paragraphs() names each paragraph's section, data-name first (TAL-625)", () => {
+  // A re-anchored body (tale.fyi TAL-372): content-derived ids, the epub's
+  // own section name kept as data-name. The name is what says "footnotes".
+  const body =
+    '<p id="loose">Outside any section</p>' +
+    '<section id="a1--x" data-name="book-xxiv"><p id="b1--y">The last book.</p>' +
+    '<section id="n1--z" data-name="inner"><p id="c1--w">Nested still counts outer.</p></section></section>' +
+    '<section id="qlb8--tc9dl3" data-name="footnotes"><p id="f1--q">A note here.</p></section>' +
+    '<section id="endnotes"><p id="endnotes-p1">Named by id alone.</p></section>' +
+    '<section id="empty" data-name="colophon"/><p id="after">After a self-closed section</p>';
+  assert.deepEqual(paragraphs(body), [
+    ["loose", "Outside any section"],
+    ["b1--y", "The last book.", "book-xxiv"],
+    ["c1--w", "Nested still counts outer.", "book-xxiv"],
+    ["f1--q", "A note here.", "footnotes"],
+    ["endnotes-p1", "Named by id alone.", "endnotes"],
+    ["after", "After a self-closed section"],
+  ]);
+});

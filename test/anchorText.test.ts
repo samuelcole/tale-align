@@ -108,10 +108,11 @@ test("anchorText() html mode ids follow document order", () => {
 test("paragraphs(anchorText(txt)) yields the expected fragments", () => {
   const input = "\n\nFirst para here.\n\nHi\n\nThird para\nwrapped nicely.\n\n";
   // "Hi" is a single word, so paragraphs() drops it — its anchor id
-  // (text-p2) is consumed but never appears in the output.
+  // (text-p2) is consumed but never appears in the output. Each paragraph
+  // carries its section's name, the wrapper anchorText adds.
   assert.deepEqual(paragraphs(anchorText(input, "txt")), [
-    ["text-p1", "First para here."],
-    ["text-p3", "Third para wrapped nicely."],
+    ["text-p1", "First para here.", "text"],
+    ["text-p3", "Third para wrapped nicely.", "text"],
   ]);
 });
 
@@ -120,8 +121,8 @@ test("paragraphs(anchorText(html)) yields the expected fragments", () => {
   // "Solo" is a single word, so paragraphs() drops it — its anchor id
   // (text-p2) is consumed but never appears in the output.
   assert.deepEqual(paragraphs(anchorText(input, "html")), [
-    ["text-p1", "Hello there world."],
-    ["text-p3", "Second para here."],
+    ["text-p1", "Hello there world.", "text"],
+    ["text-p3", "Second para here.", "text"],
   ]);
 });
 
